@@ -4,7 +4,7 @@ import com.foodrescue.exception.ExpiredFoodException;
 import java.time.LocalDateTime;
 
 /** Abstract class jenis makanan. isEligible() di-override tiap turunan (Polymorphism). */
-public abstract class FoodItem {
+public abstract class FoodItem implements java.io.Serializable {
     private String nama;
     private int jumlah;
     private String satuan;

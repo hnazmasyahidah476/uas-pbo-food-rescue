@@ -3,7 +3,7 @@ package com.foodrescue.model;
 import com.foodrescue.exception.InvalidStatusException;
 import java.time.LocalDateTime;
 
-public class Distribution {
+public class Distribution implements java.io.Serializable {
     private String id;
     private Donation donation;
     private DistributionRequest request;

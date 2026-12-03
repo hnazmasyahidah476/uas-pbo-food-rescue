@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Satu kali donasi. Berisi banyak FoodItem (Composition) dan dimiliki satu Donor (Association). */
-public class Donation {
+public class Donation implements java.io.Serializable {
     private String id;
     private Donor donor;
     private LocalDateTime tanggalDonasi;

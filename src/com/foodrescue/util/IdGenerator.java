@@ -12,4 +12,9 @@ public class IdGenerator {
         counter.put(prefix, n);
         return String.format("%s-%03d", prefix, n);
     }
+
+    /** Dipakai setelah memuat data, supaya ID baru tidak bentrok dengan ID lama. */
+    public static void set(String prefix, int nilai) {
+        counter.put(prefix, nilai);
+    }
 }

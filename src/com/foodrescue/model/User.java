@@ -3,7 +3,7 @@ package com.foodrescue.model;
 import com.foodrescue.util.PasswordUtil;
 
 /** Abstract class induk semua pengguna (Abstraction + Encapsulation). */
-public abstract class User {
+public abstract class User implements java.io.Serializable {
     private String id;
     private String nama;
     private String username;

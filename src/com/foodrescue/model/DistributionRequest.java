@@ -2,7 +2,7 @@ package com.foodrescue.model;
 
 import java.time.LocalDateTime;
 
-public class DistributionRequest {
+public class DistributionRequest implements java.io.Serializable {
     public static final String MENUNGGU = "MENUNGGU";
     public static final String DIPENUHI = "DIPENUHI";
 
