@@ -39,6 +39,11 @@ public class DistributionService {
 
     // ===== PENGGUNA =====
     public void daftarkanUser(User u) {
+        for (User x : store.getUsers()) {
+            if (x.getUsername().equalsIgnoreCase(u.getUsername())) {
+                throw new IllegalArgumentException("Username '" + u.getUsername() + "' sudah dipakai");
+            }
+        }
         store.getUsers().add(u);
     }
 
@@ -172,10 +177,12 @@ public class DistributionService {
 
     public void muat(DataRepository repo) throws IOException {
         store = repo.muat();
-        int d = 0, r = 0, s = 0;
+        int d = 0, r = 0, s = 0, u = 0;
         for (Donation x : store.getDonations()) d = Math.max(d, angka(x.getId()));
         for (DistributionRequest x : store.getRequests()) r = Math.max(r, angka(x.getId()));
         for (Distribution x : store.getDistributions()) s = Math.max(s, angka(x.getId()));
+        for (User x : store.getUsers()) u = Math.max(u, angka(x.getId()));
+        IdGenerator.set("USR", u);
         IdGenerator.set("DON", d);
         IdGenerator.set("REQ", r);
         IdGenerator.set("DIS", s);
