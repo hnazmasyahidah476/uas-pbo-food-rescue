@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FoodRescue — Smart Food Rescue &amp; Distribution System (Java OOP)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: #F3E5D5;
+      color: #3A1C1F;
+    }
+
+    .burgundy-bg {
+      background-color: #8F1D26;
+    }
+
+    .burgundy-hover:hover {
+      background-color: #76151D;
+    }
+
+    .text-burgundy {
+      color: #8F1D26;
+    }
+
+    .border-burgundy {
+      border-color: #8F1D26;
+    }
+
+    .blush-card {
+      background-color: #FDF2F1;
+    }
+
+    .food-card {
+      background: #FFFFFF;
+      border: 1px solid #F1E5DC;
+      transition: all 0.22s ease;
+    }
+
+    .food-card:hover {
+      border-color: #8F1D26;
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px -8px rgba(143, 29, 38, 0.14);
+    }
+
+    .hero-gradient {
+      background: radial-gradient(circle at 22% 35%, #BA353E 0%, #981F29 48%, #77141C 100%);
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #FAF3EB;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #D7B9B5;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+
+<body class="py-4 sm:py-7 px-2 sm:px-5 antialiased selection:bg-[#8F1D26]/15 selection:text-[#8F1D26]">
+
+  <!-- Floating Toast for Domain Exceptions & Notifications -->
+  <div id="appToast"
+    class="fixed bottom-5 right-5 z-[60] hidden max-w-sm bg-white border-l-4 border-[#8F1D26] shadow-2xl rounded-2xl p-4 border border-[#F1E5DC]">
+    <div class="flex items-start gap-3">
+      <div id="toastBadge"
+        class="w-8 h-8 rounded-full bg-[#FDF2F1] text-[#8F1D26] flex items-center justify-center shrink-0 font-extrabold text-xs">
+        !</div>
+      <div class="flex-1 min-w-0">
+        <p id="toastTitle" class="text-xs font-extrabold text-[#8F1D26]">Notifikasi</p>
+        <p id="toastMsg" class="text-xs text-[#6B4E50] mt-0.5 leading-snug break-words"></p>
+      </div>
+      <button onclick="hideToast()" class="text-[#9E7E80] hover:text-[#3A1C1F] text-xs font-bold">✕</button>
+    </div>
+  </div>
+
+  <!-- MAIN OUTER SHEET (Dakingo Warm Cream Framing) -->
+  <div class="max-w-[1160px] mx-auto bg-white rounded-[26px] shadow-[0_24px_65px_rgba(88,20,26,0.12)] overflow-hidden border border-[#EFE2D5]">
+
+    <!-- =========================================================
+         1. TOP BRAND, SEARCH & AUTH BAR
+    ========================================================== -->
+    <header class="px-5 sm:px-9 py-4 flex flex-wrap items-center justify-between gap-4 border-b border-[#F4EAE1]">
+      <!-- Brand -->
+      <a href="#" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 rounded-full burgundy-bg text-white flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+          </svg>
+        </div>
+        <div>
+          <span class="block text-xl sm:text-2xl font-extrabold tracking-tight text-burgundy leading-none">FoodRescue</span>
+          <span class="text-[10px] font-semibold text-[#8E6F71] tracking-wide">Smart Food Rescue &amp; Distribution</span>
+        </div>
+      </a>
+
+      <!-- Search + Auth Controls -->
+      <div class="flex items-center gap-3 flex-wrap justify-end flex-1 sm:flex-initial">
+        <!-- Search Pill -->
+        <div class="relative flex items-center bg-[#FBF7F4] border border-[#E7D8CC] rounded-full pl-4 pr-1.5 py-1 w-full sm:w-64">
+          <input id="searchInput" type="text" oninput="renderFoodCatalog()"
+            placeholder="Cari makanan atau donor..."
+            class="bg-transparent text-xs text-[#3A1C1F] placeholder-[#9C8284] focus:outline-none w-full" />
+          <button onclick="renderFoodCatalog()" aria-label="Cari"
+            class="w-7 h-7 rounded-full burgundy-bg burgundy-hover text-white flex items-center justify-center shrink-0 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Distribution Queue Quick Button -->
+        <button onclick="openDistributionModal()" title="Antrean Distribusi &amp; Kurir"
+          class="relative w-9 h-9 rounded-full bg-[#FDF2F1] border border-[#F1D8D6] text-burgundy flex items-center justify-center hover:bg-[#FCE6E4] transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10" />
+          </svg>
+          <span id="headerQueueBadge"
+            class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full burgundy-bg text-white text-[10px] font-bold flex items-center justify-center">0</span>
+        </button>
+
+        <!-- Auth Pill -->
+        <div id="authHeaderSlot">
+          <button onclick="openAuthModal('login')"
+            class="text-xs font-bold text-[#3A1C1F] hover:text-burgundy px-3 py-2 rounded-full border border-[#E7D8CC] bg-[#FBF7F4] transition">
+            Login / Daftar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- =========================================================
+         2. SECONDARY CATEGORY & ACTION NAVIGATION STRIP
+    ========================================================== -->
+    <nav class="px-5 sm:px-9 py-2.5 flex items-center justify-between gap-3 bg-white border-b border-[#F4EAE1] overflow-x-auto">
+      <div class="flex items-center gap-5 sm:gap-6 text-xs font-semibold text-[#5C3D40] whitespace-nowrap">
+        <a href="#hero" class="hover:text-burgundy transition">Beranda</a>
+        <a href="#katalog" onclick="setCategoryFilter('ALL')" class="hover:text-burgundy transition">Semua Donasi</a>
+        <a href="#katalog" onclick="setCategoryFilter('CookedFood')" class="hover:text-burgundy transition">Makanan Matang</a>
+        <a href="#katalog" onclick="setCategoryFilter('PackagedFood')" class="hover:text-burgundy transition">Makanan Kemasan</a>
+        <a href="#katalog" onclick="setCategoryFilter('FreshProduce')" class="hover:text-burgundy transition">Produk Segar</a>
+        <button onclick="openPriorityModal()" class="hover:text-burgundy transition">Antrean Prioritas</button>
+        <button onclick="openDistributionModal()" class="hover:text-burgundy transition">Distribusi &amp; Kurir</button>
+        <button onclick="openReportModal()" class="hover:text-burgundy transition">Laporan</button>
+      </div>
+
+      <button id="primaryNavCta" onclick="handlePrimaryCta()"
+        class="burgundy-bg burgundy-hover text-white text-[11px] font-extrabold uppercase tracking-wider px-4 py-2 rounded-full shadow-sm shrink-0 transition">
+        CATAT DONASI
+      </button>
+    </nav>
+
+    <!-- =========================================================
+         3. HERO BANNER (Rich Burgundy Rounded Showcase)
+    ========================================================== -->
+    <section id="hero" class="relative hero-gradient text-white px-5 sm:px-10 pt-8 pb-16 overflow-hidden">
+      <!-- Subtle decorative circles like Dakingo banner -->
+      <div class="absolute -top-12 -left-10 w-44 h-44 rounded-full bg-white/5 pointer-events-none"></div>
+      <div class="absolute bottom-6 left-1/3 w-32 h-32 rounded-full bg-white/5 pointer-events-none"></div>
+      <div class="absolute -bottom-10 right-12 w-56 h-56 rounded-full bg-white/5 pointer-events-none"></div>
+
+      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-7">
+        <!-- Left Large Circular Hero Food Showcase -->
+        <div class="lg:col-span-4 flex justify-center">
+          <div class="w-52 h-52 sm:w-60 sm:h-60 rounded-full border-[6px] border-white/95 shadow-2xl bg-[#661219] flex items-center justify-center relative overflow-hidden">
+            <svg viewBox="0 0 220 220" class="w-48 h-48" fill="none">
+              <circle cx="110" cy="110" r="96" fill="#7F1922" />
+              <!-- Warm plate / rescue bowl -->
+              <ellipse cx="110" cy="145" rx="72" ry="26" fill="#F9E8DB" />
+              <path d="M46 140C46 168 74 185 110 185C146 185 174 168 174 140H46Z" fill="#EBD3C0" />
+              <!-- Fresh & cooked food items in bowl -->
+              <circle cx="82" cy="122" r="24" fill="#D97724" />
+              <circle cx="128" cy="118" r="26" fill="#4A8B3B" />
+              <circle cx="105" cy="100" r="22" fill="#E24C3B" />
+              <ellipse cx="106" cy="128" rx="34" ry="15" fill="#F4B740" />
+              <path d="M72 95C84 78 106 76 116 92" stroke="#85C954" stroke-width="7" stroke-linecap="round" />
+              <path d="M126 90C140 78 158 88 154 106" stroke="#85C954" stroke-width="6" stroke-linecap="round" />
+              <!-- Heart rescue emblem -->
+              <path d="M110 66C106 59 95 60 95 69C95 77 110 86 110 86C110 86 125 77 125 69C125 60 114 59 110 66Z"
+                fill="#FFFFFF" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Center Headline & Impact Pill -->
+        <div class="lg:col-span-5 text-center lg:text-left space-y-3">
+          <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm px-3 py-1 rounded-full text-[11px] font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-300"></span>
+            <span id="heroSimTime">04 Des 2026, 14:00</span>
+            <span class="opacity-60">•</span>
+            <span id="heroStorageBadge">Local JSON</span>
+          </div>
+
+          <h1 class="text-3xl sm:text-4xl font-extrabold uppercase leading-[1.08] tracking-tight">
+            RESCUE SURPLUS FOOD, SHARE HOPE!
+          </h1>
+          <p class="text-xs sm:text-sm text-white/90 max-w-md mx-auto lg:mx-0 leading-relaxed">
+            Menghubungkan restoran, hotel &amp; supermarket ke panti asuhan dan komunitas secara objektif, higienis, dan real-time.
+          </p>
+
+          <div class="pt-1 flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
+            <div class="bg-[#560D14] border border-white/20 rounded-xl px-4 py-2 inline-flex flex-col">
+              <span class="text-[9px] uppercase tracking-widest text-rose-200 font-bold">Total Terselamatkan</span>
+              <span id="heroRescuedStat" class="text-base sm:text-lg font-extrabold text-white">0 Porsi (0 kg)</span>
+            </div>
+            <button onclick="openPriorityModal()"
+              class="bg-white text-burgundy hover:bg-[#FDF2F1] text-xs font-extrabold px-4 py-3 rounded-xl shadow-md transition">
+              Pencocokan &lt; 2 Detik →
+            </button>
+          </div>
+        </div>
+
+        <!-- Right 2 Stacked Circular Rule Badges + Time Stepper -->
+        <div class="lg:col-span-3 flex lg:flex-col items-center justify-center gap-4">
+          <div class="flex items-center gap-3 bg-white/10 border border-white/20 rounded-full p-1.5 pr-4 backdrop-blur-sm">
+            <div class="w-14 h-14 rounded-full border-2 border-white bg-[#FCE8E6] text-burgundy flex flex-col items-center justify-center shrink-0">
+              <span class="text-sm font-extrabold leading-none">4J</span>
+              <span class="text-[8px] font-bold uppercase">Maks</span>
+            </div>
+            <div class="text-left">
+              <p class="text-xs font-extrabold leading-tight">CookedFood</p>
+              <p class="text-[10px] text-white/80">Layak ≤ 4 jam masak</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 bg-white/10 border border-white/20 rounded-full p-1.5 pr-4 backdrop-blur-sm">
+            <div class="w-14 h-14 rounded-full border-2 border-white bg-[#FCE8E6] text-burgundy flex flex-col items-center justify-center shrink-0">
+              <span class="text-sm font-extrabold leading-none">24J</span>
+              <span class="text-[8px] font-bold uppercase">Maks</span>
+            </div>
+            <div class="text-left">
+              <p class="text-xs font-extrabold leading-tight">FreshProduce</p>
+              <p class="text-[10px] text-white/80">Segar ≤ 24 jam panen</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button onclick="advanceTime(1, 0)" title="Majukan waktu simulasi +1 Jam (Admin)"
+              class="text-[10px] font-bold bg-white/20 hover:bg-white hover:text-burgundy px-2.5 py-1.5 rounded-full transition">
+              +1 Jam
+            </button>
+            <button onclick="advanceTime(0, 1)" title="Majukan waktu simulasi +1 Hari (Admin)"
+              class="text-[10px] font-bold bg-white/20 hover:bg-white hover:text-burgundy px-2.5 py-1.5 rounded-full transition">
+              +1 Hari
+            </button>
+            <button onclick="resetDemo()" title="Reset Data Demo (Admin)"
+              class="text-[10px] font-bold bg-white/20 hover:bg-white hover:text-burgundy px-2.5 py-1.5 rounded-full transition">
+              Reset
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         4. OVERLAPPING WHITE SHEET: MENU / KATEGORI PENYALURAN
+    ========================================================== -->
+    <section id="katalog" class="relative z-20 -mt-8 bg-white rounded-t-[28px] px-5 sm:px-9 pt-8 pb-10">
+      <!-- Top Split: Left Title + 3 Icon Filter Pills | Right 4 Category Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-6 mb-9">
+        <div class="lg:col-span-4 space-y-2">
+          <h2 class="text-2xl font-extrabold text-[#3A1C1F]">Katalog Donasi</h2>
+          <p class="text-xs text-[#7D6163]">Makanan berlebih tervalidasi otomatis oleh <code class="font-semibold text-burgundy">isEligible()</code></p>
+          <div class="flex items-center gap-2.5 pt-1">
+            <button onclick="setEligibilityFilter('ELIGIBLE')" id="eligBtnEligible"
+              class="px-3 py-1.5 rounded-full text-[11px] font-bold border transition bg-[#8F1D26] text-white border-[#8F1D26]">
+              ✓ Layak Konsumsi
+            </button>
+            <button onclick="setEligibilityFilter('ALL')" id="eligBtnAll"
+              class="px-3 py-1.5 rounded-full text-[11px] font-bold border transition bg-[#FDF2F1] text-[#6B4E50] border-[#F0D7D5] hover:border-[#8F1D26]">
+              Semua Status
+            </button>
+            <button onclick="setEligibilityFilter('EXPIRED')" id="eligBtnExpired"
+              class="px-3 py-1.5 rounded-full text-[11px] font-bold border transition bg-[#FDF2F1] text-[#6B4E50] border-[#F0D7D5] hover:border-[#8F1D26]">
+              ✕ Tidak Layak
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Category Square Cards (Mirrors CLASSIC / GOURMET / DESSERTS / COOKIES) -->
+        <div class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <button onclick="setCategoryFilter('CookedFood')" id="catCardCookedFood"
+            class="cat-card bg-white border border-[#EFE2D8] rounded-2xl p-4 text-center shadow-sm hover:border-[#8F1D26] transition">
+            <div class="w-10 h-10 mx-auto rounded-xl bg-[#FDF2F1] text-burgundy flex items-center justify-center mb-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 13h18M5 13a7 7 0 0114 0M8 17h8m-6 3h4" />
+              </svg>
+            </div>
+            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-[#3A1C1F]">Cooked Food</span>
+            <span class="text-[10px] text-[#8E6F71]">Maks 4 Jam</span>
+          </button>
+
+          <button onclick="setCategoryFilter('PackagedFood')" id="catCardPackagedFood"
+            class="cat-card bg-white border border-[#EFE2D8] rounded-2xl p-4 text-center shadow-sm hover:border-[#8F1D26] transition">
+            <div class="w-10 h-10 mx-auto rounded-xl bg-[#FDF2F1] text-burgundy flex items-center justify-center mb-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0v10l-8 4-8-4V7m16 0l-8 4-8-4" />
+              </svg>
+            </div>
+            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-[#3A1C1F]">Packaged</span>
+            <span class="text-[10px] text-[#8E6F71]">Cek Expiry</span>
+          </button>
+
+          <button onclick="setCategoryFilter('FreshProduce')" id="catCardFreshProduce"
+            class="cat-card bg-white border border-[#EFE2D8] rounded-2xl p-4 text-center shadow-sm hover:border-[#8F1D26] transition">
+            <div class="w-10 h-10 mx-auto rounded-xl bg-[#FDF2F1] text-burgundy flex items-center justify-center mb-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21c4-4 6-8 6-12a6 6 0 10-12 0c0 4 2 8 6 12z" />
+              </svg>
+            </div>
+            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-[#3A1C1F]">Fresh Produce</span>
+            <span class="text-[10px] text-[#8E6F71]">Maks 24 Jam</span>
+          </button>
+
+          <button onclick="setCategoryFilter('ALL')" id="catCardALL"
+            class="cat-card bg-white border-2 border-[#8F1D26] rounded-2xl p-4 text-center shadow-sm transition">
+            <div class="w-10 h-10 mx-auto rounded-xl bg-[#8F1D26] text-white flex items-center justify-center mb-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </div>
+            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-[#3A1C1F]">Semua Item</span>
+            <span id="catAllCount" class="text-[10px] text-burgundy font-bold">0 Batch</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           5. GRID SHOWCASE (Mirrors "Bestsellers from Across the Country")
+      ========================================================== -->
+      <div class="flex items-center justify-between gap-3 mb-4 flex-wrap">
+        <div>
+          <h3 class="text-lg sm:text-xl font-extrabold text-[#3A1C1F]">Donasi Tersedia untuk Penyelamatan</h3>
+          <p id="catalogSubtitle" class="text-xs text-[#8E6F71]">Menampilkan makanan layak konsumsi dari restoran, hotel &amp; supermarket mitra</p>
+        </div>
+        <span id="catalogCountPill"
+          class="text-[11px] font-bold px-3 py-1 rounded-full bg-[#FDF2F1] text-burgundy border border-[#F0D7D5]">0 item</span>
+      </div>
+
+      <div id="foodCatalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Populated dynamically via Java REST API -->
+      </div>
+
+      <div class="mt-5 flex items-center justify-between gap-3 flex-wrap">
+        <p class="text-[11px] text-[#8E6F71]">
+          Aturan bisnis: makanan melewati batas kelayakan otomatis ditolak dan dicatat ke log <code class="text-burgundy font-semibold">ExpiredFoodException</code>.
+        </p>
+        <div class="flex items-center gap-2">
+          <button onclick="openDonationModal()"
+            class="border border-[#8F1D26] text-burgundy hover:bg-[#FDF2F1] text-xs font-extrabold uppercase tracking-wider px-5 py-2.5 rounded-full transition">
+            + Catat Donasi
+          </button>
+          <button onclick="openRequestModal()"
+            class="burgundy-bg burgundy-hover text-white text-xs font-extrabold uppercase tracking-wider px-5 py-2.5 rounded-full shadow-sm transition">
+            Ajukan Bantuan
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         6. OUR PROMISE & SMART PRIORITY ENGINE (2-Column Layout)
+    ========================================================== -->
+    <section class="px-5 sm:px-9 py-10 bg-[#FFFDFB] border-t border-[#F4EAE1]">
+      <div class="mb-7">
+        <h2 class="text-2xl font-extrabold text-[#3A1C1F]">Our Promise &amp; Smart Engine</h2>
+        <p class="text-xs text-[#7D6163] mt-0.5">Kelayakan konsumsi terjamin, prioritas penyaluran objektif, dan transparansi distribusi.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- LEFT COLUMN: 3 Blush Cards (Mirrors Promise Icons, Magical Ticket, Social Strip) -->
+        <div class="lg:col-span-5 space-y-4">
+
+          <!-- Blush Card 1: 4 Business Rules / NFR Icons -->
+          <div class="blush-card border border-[#F5DDD9] rounded-2xl p-5">
+            <p class="text-xs font-extrabold text-[#3A1C1F] mb-4">Validasi Kelayakan &amp; Keandalan Sistem</p>
+            <div class="grid grid-cols-4 gap-2 text-center">
+              <div class="space-y-1.5">
+                <div class="w-11 h-11 mx-auto rounded-full bg-white border border-[#E5B8B4] text-burgundy flex items-center justify-center font-extrabold text-xs">
+                  ≤4j
+                </div>
+                <span class="block text-[9px] font-extrabold uppercase text-[#5C3D40] leading-tight">Matang<br />4 Jam</span>
+              </div>
+              <div class="space-y-1.5">
+                <div class="w-11 h-11 mx-auto rounded-full bg-white border border-[#E5B8B4] text-burgundy flex items-center justify-center font-extrabold text-xs">
+                  EXP
+                </div>
+                <span class="block text-[9px] font-extrabold uppercase text-[#5C3D40] leading-tight">Kemasan<br />Tersegel</span>
+              </div>
+              <div class="space-y-1.5">
+                <div class="w-11 h-11 mx-auto rounded-full bg-white border border-[#E5B8B4] text-burgundy flex items-center justify-center font-extrabold text-xs">
+                  ≤24j
+                </div>
+                <span class="block text-[9px] font-extrabold uppercase text-[#5C3D40] leading-tight">Segar<br />24 Jam</span>
+              </div>
+              <div class="space-y-1.5">
+                <div class="w-11 h-11 mx-auto rounded-full bg-white border border-[#E5B8B4] text-burgundy flex items-center justify-center font-extrabold text-xs">
+                  &lt;2s
+                </div>
+                <span class="block text-[9px] font-extrabold uppercase text-[#5C3D40] leading-tight">Matching<br />Cepat</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Blush Card 2: Priority Scoring Engine (Mirrors "THE MAGICAL TICKET") -->
+          <div class="blush-card border border-[#F5DDD9] rounded-2xl p-5 flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-[#FBE08C] border-2 border-[#E2A83B] text-[#7B4506] flex flex-col items-center justify-center shrink-0 shadow-sm -rotate-3">
+              <span class="text-[9px] font-extrabold uppercase">SCORE</span>
+              <span id="ticketQueueCount" class="text-lg font-extrabold leading-none">0</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-xs font-extrabold uppercase tracking-wide text-[#3A1C1F]">Priority Scoring Engine</p>
+              <p id="activeStrategyLabel" class="text-[11px] font-bold text-burgundy mt-0.5">WeightedPriority</p>
+              <p id="activeFormulaLabel" class="text-[10px] text-[#7D6163] leading-snug mt-0.5">
+                0.4×urgensi + 0.3×jiwa + 0.2×tunggu + 0.1×jarak
+              </p>
+              <div class="mt-3 flex flex-wrap gap-2">
+                <button onclick="runAutoMatch()"
+                  class="burgundy-bg burgundy-hover text-white text-[11px] font-extrabold uppercase tracking-wider px-4 py-2 rounded-full shadow-sm transition">
+                  Auto-Match Sekarang
+                </button>
+                <button onclick="openPriorityModal()"
+                  class="bg-white border border-[#E2C2BE] text-[#3A1C1F] hover:border-[#8F1D26] text-[11px] font-bold px-3 py-2 rounded-full transition">
+                  Atur Strategi
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Blush Card 3: Quick Actor / Role Switcher (Mirrors "Follow us on social!") -->
+          <div class="blush-card border border-[#F5DDD9] rounded-2xl p-4">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span class="text-[11px] font-extrabold text-[#3A1C1F]">Aktor Sistem (Demo Login 1-Klik)</span>
+              <span id="currentRolePill" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white text-burgundy border border-[#ECCACA]">Belum Login</span>
+            </div>
+            <div class="grid grid-cols-4 gap-2">
+              <button onclick="quickDemoLogin('admin@foodrescue.id')"
+                class="bg-white hover:border-[#8F1D26] border border-[#EAD4D0] rounded-xl p-2 text-center transition">
+                <span class="w-7 h-7 mx-auto rounded-full burgundy-bg text-white text-[10px] font-extrabold flex items-center justify-center mb-1">AD</span>
+                <span class="block text-[10px] font-bold text-[#3A1C1F]">Admin</span>
+              </button>
+              <button onclick="quickDemoLogin('donor1@foodrescue.id')"
+                class="bg-white hover:border-[#8F1D26] border border-[#EAD4D0] rounded-xl p-2 text-center transition">
+                <span class="w-7 h-7 mx-auto rounded-full bg-amber-600 text-white text-[10px] font-extrabold flex items-center justify-center mb-1">DN</span>
+                <span class="block text-[10px] font-bold text-[#3A1C1F]">Donor</span>
+              </button>
+              <button onclick="quickDemoLogin('penerima1@foodrescue.id')"
+                class="bg-white hover:border-[#8F1D26] border border-[#EAD4D0] rounded-xl p-2 text-center transition">
+                <span class="w-7 h-7 mx-auto rounded-full bg-emerald-700 text-white text-[10px] font-extrabold flex items-center justify-center mb-1">PN</span>
+                <span class="block text-[10px] font-bold text-[#3A1C1F]">Penerima</span>
+              </button>
+              <button onclick="quickDemoLogin('kurir1@foodrescue.id')"
+                class="bg-white hover:border-[#8F1D26] border border-[#EAD4D0] rounded-xl p-2 text-center transition">
+                <span class="w-7 h-7 mx-auto rounded-full bg-sky-700 text-white text-[10px] font-extrabold flex items-center justify-center mb-1">RL</span>
+                <span class="block text-[10px] font-bold text-[#3A1C1F]">Relawan</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: 2x3 Operational Showcase Cards (Mirrors 6-photo gallery) -->
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+
+          <!-- Card 1: PriorityQueue Preview -->
+          <div onclick="openPriorityModal()"
+            class="cursor-pointer rounded-2xl border border-[#EFE2D8] bg-white p-4 shadow-sm hover:border-[#8F1D26] transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-burgundy bg-[#FDF2F1] px-2.5 py-0.5 rounded-full">PriorityQueue</span>
+              <span id="cardOpenReqCount" class="text-xs font-extrabold text-[#3A1C1F]">0 Antrean</span>
+            </div>
+            <h4 class="text-sm font-extrabold text-[#3A1C1F]">Antrean Prioritas Penerima</h4>
+            <div id="miniPriorityList" class="mt-2 space-y-1.5 text-[11px] text-[#6B4E50]">
+              <p class="italic">Memuat antrean...</p>
+            </div>
+          </div>
+
+          <!-- Card 2: Volunteers / Couriers -->
+          <div onclick="openDistributionModal()"
+            class="cursor-pointer rounded-2xl border border-[#EFE2D8] bg-white p-4 shadow-sm hover:border-[#8F1D26] transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-800 bg-sky-50 px-2.5 py-0.5 rounded-full">Volunteer</span>
+              <span id="cardAvailVolCount" class="text-xs font-extrabold text-[#3A1C1F]">0 Siap</span>
+            </div>
+            <h4 class="text-sm font-extrabold text-[#3A1C1F]">Relawan &amp; Kurir Pengantar</h4>
+            <div id="miniVolunteerList" class="mt-2 space-y-1.5 text-[11px] text-[#6B4E50]">
+              <p class="italic">Memuat kurir...</p>
+            </div>
+          </div>
+
+          <!-- Card 3: Distribution Status Tracking -->
+          <div onclick="openDistributionModal()"
+            class="cursor-pointer rounded-2xl border border-[#EFE2D8] bg-white p-4 shadow-sm hover:border-[#8F1D26] transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full">Distribution</span>
+              <span id="cardDistCount" class="text-xs font-extrabold text-[#3A1C1F]">0 Tugas</span>
+            </div>
+            <h4 class="text-sm font-extrabold text-[#3A1C1F]">Pemantauan Status Distribusi</h4>
+            <div id="miniDistStatus" class="mt-2 grid grid-cols-3 gap-1.5 text-center">
+              <div class="bg-[#FAF5F0] rounded-lg p-1.5">
+                <span id="miniPending" class="block text-sm font-extrabold text-amber-700">0</span>
+                <span class="text-[9px] font-bold text-[#7D6163]">Pending</span>
+              </div>
+              <div class="bg-[#FAF5F0] rounded-lg p-1.5">
+                <span id="miniTransit" class="block text-sm font-extrabold text-sky-700">0</span>
+                <span class="text-[9px] font-bold text-[#7D6163]">Dikirim</span>
+              </div>
+              <div class="bg-[#FAF5F0] rounded-lg p-1.5">
+                <span id="miniDelivered" class="block text-sm font-extrabold text-emerald-700">0</span>
+                <span class="text-[9px] font-bold text-[#7D6163]">Selesai</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 4: Auto Rejection / ExpiredFoodException -->
+          <div onclick="openReportModal()"
+            class="cursor-pointer rounded-2xl border border-[#EFE2D8] bg-white p-4 shadow-sm hover:border-[#8F1D26] transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-800 bg-rose-50 px-2.5 py-0.5 rounded-full">Validasi</span>
+              <span id="cardRejectedCount" class="text-xs font-extrabold text-rose-700">0 Ditolak</span>
+            </div>
+            <h4 class="text-sm font-extrabold text-[#3A1C1F]">Penolakan Otomatis (Tidak Layak)</h4>
+            <p id="miniRejectedLatest" class="mt-2 text-[11px] text-[#6B4E50] leading-snug">
+              Makanan gagal isEligible() otomatis ditolak dengan ExpiredFoodException.
+            </p>
+          </div>
+
+          <!-- Card 5: Rescue Impact Stats -->
+          <div onclick="openReportModal()"
+            class="cursor-pointer rounded-2xl border border-[#EFE2D8] bg-gradient-to-br from-[#8F1D26] to-[#6E1219] text-white p-4 shadow-sm hover:opacity-95 transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider bg-white/15 px-2.5 py-0.5 rounded-full">Laporan Dampak</span>
+              <span id="cardMatchMs" class="text-[10px] font-bold text-rose-100">1 ms</span>
+            </div>
+            <h4 class="text-sm font-extrabold">Statistik Makanan Terselamatkan</h4>
+            <div class="mt-2.5 flex items-end justify-between">
+              <div>
+                <span id="cardRescuedPortions" class="text-2xl font-extrabold leading-none">0</span>
+                <span class="text-[11px] text-rose-100 block">porsi terselamatkan</span>
+              </div>
+              <div class="text-right">
+                <span id="cardRescuedKg" class="text-lg font-extrabold leading-none">0 kg</span>
+                <span id="cardRecipientsHelped" class="text-[10px] text-rose-100 block">0 penerima terbantu</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 6: OOP 4 Pillars Map -->
+          <div onclick="openOopModal()"
+            class="cursor-pointer rounded-2xl border border-[#EFE2D8] bg-[#FDF9F5] p-4 shadow-sm hover:border-[#8F1D26] transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#5C3D40] bg-[#EFE3D8] px-2.5 py-0.5 rounded-full">Java OOP</span>
+              <span class="text-[10px] font-extrabold text-burgundy">4 Pilar →</span>
+            </div>
+            <h4 class="text-sm font-extrabold text-[#3A1C1F]">Rancangan Kelas &amp; Exception</h4>
+            <p class="mt-2 text-[11px] text-[#6B4E50] leading-snug">
+              User, FoodItem, Donation (Composition), PriorityStrategy, DataRepository, ArrayList, HashMap &amp; PriorityQueue.
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         7. FULL-WIDTH BURGUNDY BANNER (Mirrors Dakingo Trust Strip)
+    ========================================================== -->
+    <div class="px-5 sm:px-9 py-5 bg-white">
+      <div class="burgundy-bg text-white rounded-2xl px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left shadow-md">
+        <p class="text-sm sm:text-base font-extrabold tracking-tight">
+          FoodRescue — Sistem Penyelamatan &amp; Distribusi Pangan Berbasis Java JDK &amp; Persistensi Permanen
+        </p>
+        <span id="bannerStorageStatus"
+          class="text-[11px] font-bold bg-white/15 border border-white/25 px-3.5 py-1.5 rounded-full whitespace-nowrap">
+          Storage: Local JSON Persistence
+        </span>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         8. CLEAN FOOTER (Mirrors Dakingo Footer)
+    ========================================================== -->
+    <footer class="px-5 sm:px-9 pt-6 pb-8 bg-[#FFFCFA] border-t border-[#F4EAE1]">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+        <div class="md:col-span-3 space-y-2">
+          <span class="text-xl font-extrabold text-burgundy">FoodRescue</span>
+          <p class="text-[11px] text-[#7D6163] leading-relaxed">
+            Smart Food Rescue &amp; Distribution System (UAS PBO) dengan Java pure JDK HttpServer, JDBC MySQL &amp; JSON fallback.
+          </p>
+        </div>
+
+        <div class="md:col-span-2 space-y-1.5 text-[11px]">
+          <p class="font-extrabold uppercase text-[#3A1C1F]">Aktor Sistem</p>
+          <p class="text-[#7D6163]">Admin Komando</p>
+          <p class="text-[#7D6163]">Donor (Resto/Hotel/Mart)</p>
+          <p class="text-[#7D6163]">Penerima (Panti/Komunitas)</p>
+          <p class="text-[#7D6163]">Relawan / Kurir</p>
+        </div>
+
+        <div class="md:col-span-2 space-y-1.5 text-[11px]">
+          <p class="font-extrabold uppercase text-[#3A1C1F]">Aturan Kelayakan</p>
+          <p class="text-[#7D6163]">CookedFood ≤ 4 jam</p>
+          <p class="text-[#7D6163]">PackagedFood cek Expiry</p>
+          <p class="text-[#7D6163]">FreshProduce ≤ 24 jam</p>
+          <p class="text-[#7D6163]">Auto-reject Expired</p>
+        </div>
+
+        <div class="md:col-span-2 space-y-1.5 text-[11px]">
+          <p class="font-extrabold uppercase text-[#3A1C1F]">Arsitektur OOP</p>
+          <button onclick="openOopModal()" class="block text-burgundy font-semibold hover:underline">Lihat Peta Kelas</button>
+          <button onclick="triggerDemoException('EXPIRED_FOOD')" class="block text-[#7D6163] hover:text-burgundy">Uji ExpiredFoodException</button>
+          <button onclick="triggerDemoException('INSUFFICIENT_STOCK')" class="block text-[#7D6163] hover:text-burgundy">Uji InsufficientStockException</button>
+        </div>
+
+        <div class="md:col-span-3 space-y-2.5">
+          <p class="text-[11px] font-extrabold uppercase text-[#3A1C1F]">Laporan &amp; Export</p>
+          <div class="flex items-center gap-2">
+            <a href="/api/export" target="_blank"
+              class="flex-1 text-center bg-[#FBF7F4] border border-[#E7D8CC] text-[11px] font-semibold text-[#5C3D40] py-2 px-3 rounded-lg truncate">
+              foodrescue-report.json
+            </a>
+            <a href="/api/export" target="_blank"
+              class="burgundy-bg burgundy-hover text-white text-[11px] font-extrabold uppercase px-4 py-2 rounded-lg transition">
+              EXPORT
+            </a>
+          </div>
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button onclick="openOopModal()"
+              class="text-[11px] font-bold text-[#7D6163] hover:text-burgundy flex items-center gap-1.5">
+              <span class="w-6 h-6 rounded-full border border-[#D8C2BC] flex items-center justify-center font-extrabold text-burgundy">?</span>
+              Panduan &amp; Arsitektur PBO
+            </button>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       MODALS (Login/Register, Donation, Request, Priority, Distribution, Report, OOP)
+  ========================================================== -->
+
+  <!-- 1. AUTH MODAL (Login & Register) -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-[#EFE2D8] max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-[#3A1C1F]">Autentikasi Pengguna (RBAC)</h3>
+        <button onclick="closeModal('authModal')" class="w-8 h-8 rounded-full bg-[#FDF2F1] text-burgundy font-bold">✕</button>
+      </div>
+
+      <div class="flex gap-2 mb-4 bg-[#FAF4EE] p-1 rounded-xl">
+        <button id="tabLoginBtn" onclick="switchAuthTab('login')"
+          class="flex-1 py-2 text-xs font-extrabold rounded-lg burgundy-bg text-white">Login</button>
+        <button id="tabRegisterBtn" onclick="switchAuthTab('register')"
+          class="flex-1 py-2 text-xs font-extrabold rounded-lg text-[#6B4E50]">Registrasi Baru</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" onsubmit="submitLogin(event)" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold text-[#5C3D40] mb-1">Email</label>
+          <input id="loginEmail" type="email" required placeholder="admin@foodrescue.id"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-[#E7D8CC] text-xs focus:outline-none focus:border-[#8F1D26]" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-[#5C3D40] mb-1">Password</label>
+          <input id="loginPassword" type="password" required value="1234"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-[#E7D8CC] text-xs focus:outline-none focus:border-[#8F1D26]" />
+        </div>
+        <button type="submit"
+          class="w-full burgundy-bg burgundy-hover text-white text-xs font-extrabold py-3 rounded-xl shadow-sm transition">
+          MASUK KE SISTEM
+        </button>
+
+        <div class="pt-3 border-t border-[#F4EAE1]">
+          <p class="text-[11px] font-bold text-[#7D6163] mb-2">Akun Demo Cepat (Password: <code class="text-burgundy">1234</code>):</p>
+          <div class="grid grid-cols-2 gap-2 text-[11px]">
+            <button type="button" onclick="quickDemoLogin('admin@foodrescue.id')" class="p-2 rounded-xl bg-[#FDF2F1] hover:bg-[#FCE4E2] text-left">
+              <span class="font-extrabold text-burgundy block">Admin</span>
+              <span class="text-[10px] text-[#6B4E50]">admin@foodrescue.id</span>
+            </button>
+            <button type="button" onclick="quickDemoLogin('donor1@foodrescue.id')" class="p-2 rounded-xl bg-[#FDF2F1] hover:bg-[#FCE4E2] text-left">
+              <span class="font-extrabold text-burgundy block">Donor (Restoran)</span>
+              <span class="text-[10px] text-[#6B4E50]">donor1@foodrescue.id</span>
+            </button>
+            <button type="button" onclick="quickDemoLogin('penerima1@foodrescue.id')" class="p-2 rounded-xl bg-[#FDF2F1] hover:bg-[#FCE4E2] text-left">
+              <span class="font-extrabold text-burgundy block">Penerima (Panti)</span>
+              <span class="text-[10px] text-[#6B4E50]">penerima1@foodrescue.id</span>
+            </button>
+            <button type="button" onclick="quickDemoLogin('kurir1@foodrescue.id')" class="p-2 rounded-xl bg-[#FDF2F1] hover:bg-[#FCE4E2] text-left">
+              <span class="font-extrabold text-burgundy block">Relawan / Kurir</span>
+              <span class="text-[10px] text-[#6B4E50]">kurir1@foodrescue.id</span>
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" onsubmit="submitRegister(event)" class="hidden space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-[#5C3D40] mb-1">Peran (Subclass User)</label>
+            <select id="regRole" onchange="toggleRegisterFields()"
+              class="w-full px-3 py-2.5 rounded-xl border border-[#E7D8CC] text-xs bg-white">
+              <option value="DONOR">Donor (Resto/Hotel/Mart)</option>
+              <option value="RECIPIENT">Penerima (Panti/Komunitas)</option>
+              <option value="VOLUNTEER">Relawan / Kurir</option>
+              <option value="ADMIN">Admin</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#5C3D40] mb-1">Nama Lengkap</label>
+            <input id="regName" type="text" required placeholder="Contoh: Resto Berkah"
+              class="w-full px-3 py-2.5 rounded-xl border border-[#E7D8CC] text-xs" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-[#5C3D40] mb-1">Email</label>
+            <input id="regEmail" type="email" required placeholder="user@contoh.id"
+              class="w-full px-3 py-2.5 rounded-xl border border-[#E7D8CC] text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#5C3D40] mb-1">Password (min 4)</label>
+            <input id="regPassword" type="password" required minlength="4" value="1234"
+              class="w-full px-3 py-2.5 rounded-xl border border-[#E7D8CC] text-xs" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-[#5C3D40] mb-1">No. HP</label>
+            <input id="regPhone" type="text" value="0812-0000-999"
+              class="w-full px-3 py-2.5 rounded-xl border border-[#E7D8CC] text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#5C3D40] mb-1">Jarak Lokasi (km)</label>
+            <input id="regDistance" type="number" step="0.1" min="0" value="2.0"
+              class="w-full px-3 py-2.5 rounded-xl border border-[#E7D8CC] text-xs" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-[#5C3D40] mb-1">Alamat</label>
+          <input id="regAddress" type="text" value="Jakarta Selatan"
+            class="w-full px-3 py-2.5 rounded-xl border border-[#E7D8CC] text-xs" />
+        </div>
+
+        <!-- Donor extra -->
+        <div id="regDonorFields" class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-[#5C3D40] mb-1">Jenis Donor</label>
+            <select id="regDonorType" class="w-full px-3 py-2.5 rounded-xl border border-[#E7D8CC] text-xs bg-white">
+              <option value="RESTAURANT">Restoran</option>
+              <option value="HOTEL">Hotel</option>
+              <option value="SUPERMARKET">Supermarket</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#5C3D40] mb-1">Nama Organisasi</label>
+            <input id="regOrgName" type="text" placeholder="Resto/Hotel/Supermarket"
+              class="w-full px-3 py-2.5 rounded-xl border border-[#E7D8CC] text-xs" />
+          </div>
+        </div>
+
+        <!-- Recipient extra -->
+        <div id="regRecipientFields" class="hidden grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-[#5C3D40] mb-1">Jenis Penerima</label>
+            <select id="regRecType" class="w-full px-3 py-2.5 rounded-xl border border-[#E7D8CC] text-xs bg-white">
+              <option value="ORPHANAGE">Panti Asuhan</option>
+              <option value="COMMUNITY">Komunitas</option>
+              <option value="INDIVIDUAL">Individu</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#5C3D40] mb-1">Jumlah Jiwa</label>
+            <input id="regBeneficiaries" type="number" min="1" value="30"
+              class="w-full px-3 py-2.5 rounded-xl border border-[#E7D8CC] text-xs" />
+          </div>
+        </div>
+
+        <!-- Volunteer extra -->
+        <div id="regVolunteerFields" class="hidden grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-[#5C3D40] mb-1">Kendaraan</label>
+            <input id="regVehicle" type="text" value="Motor Box"
+              class="w-full px-3 py-2.5 rounded-xl border border-[#E7D8CC] text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#5C3D40] mb-1">Kapasitas (porsi)</label>
+            <input id="regCapacity" type="number" min="1" value="60"
+              class="w-full px-3 py-2.5 rounded-xl border border-[#E7D8CC] text-xs" />
+          </div>
+        </div>
+
+        <button type="submit"
+          class="w-full burgundy-bg burgundy-hover text-white text-xs font-extrabold py-3 rounded-xl shadow-sm transition">
+          DAFTAR &amp; MASUK
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. RECORD DONATION MODAL (Composition: Donation -> List<FoodItem>) -->
+  <div id="donationModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-[#EFE2D8] max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-[#3A1C1F]">Catat Donasi Makanan</h3>
+          <p class="text-[11px] text-[#7D6163]">Validasi otomatis <code class="text-burgundy font-semibold">FoodItem.isEligible()</code> saat disimpan.</p>
+        </div>
+        <button onclick="closeModal('donationModal')" class="w-8 h-8 rounded-full bg-[#FDF2F1] text-burgundy font-bold">✕</button>
+      </div>
+
+      <form onsubmit="submitDonation(event)" class="space-y-3.5">
+        <div id="donorSelectRow" class="hidden">
+          <label class="block text-[11px] font-bold text-[#5C3D40] mb-1">Pilih Donor (Mode Admin)</label>
+          <select id="donDonorId" class="w-full px-3 py-2.5 rounded-xl border border-[#E7D8CC] text-xs bg-white"></select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-[#5C3D40] mb-1">Kategori FoodItem (Polimorfisme)</label>
+            <select id="donFoodType" onchange="toggleDonationTypeFields()"
+              class="w-full px-3 py-2.5 rounded-xl border border-[#E7D8CC] text-xs bg-white">
+              <option value="CookedFood">CookedFood (Maks 4 jam)</option>
+              <option value="PackagedFood">PackagedFood (Cek Kedaluwarsa)</option>
+              <option value="FreshProduce">FreshProduce (Maks 24 jam)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#5C3D40] mb-1">Nama Makanan</label>
+            <input id="donName" type="text" required placeholder="Nasi Box Ayam / Roti / Sayur"
+              class="w-full px-3 py-2.5 rounded-xl border border-[#E7D8CC] text-xs" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-[#5C3D40] mb-1">Jumlah</label>
+            <input id="donQty" type="number" min="1" required value="20"
+              class="w-full px-3 py-2.5 rounded-xl border border-[#E7D8CC] text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#5C3D40] mb-1">Satuan</label>
+            <input id="donUnit" type="text" required value="porsi"
+              class="w-full px-3 py-2.5 rounded-xl border border-[#E7D8CC] text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#5C3D40] mb-1">Berat/Unit (kg)</label>
+            <input id="donWeight" type="number" step="0.05" min="0.05" required value="0.45"
+              class="w-full px-3 py-2.5 rounded-xl border border-[#E7D8CC] text-xs" />
+          </div>
+        </div>
+
+        <!-- CookedFood specific -->
+        <div id="donCookedFields" class="grid grid-cols-2 gap-3 p-3 rounded-2xl bg-[#FDF7F3] border border-[#F1E1D6]">
+          <div>
+            <label class="block text-[11px] font-bold text-[#5C3D40] mb-1">Dimasak Berapa Jam Lalu? (Maks 4)</label>
+            <input id="donHoursCooked" type="number" step="0.5" min="0" value="1"
+              class="w-full px-3 py-2 rounded-xl border border-[#E7D8CC] text-xs bg-white" />
+          </div>
+          <div class="flex items-end pb-1.5">
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#5C3D40] cursor-pointer">
+              <input id="donKeptWarm" type="checkbox" checked class="accent-[#8F1D26]" /> Disimpan Hangat
+            </label>
+          </div>
+        </div>
+
+        <!-- PackagedFood specific -->
+        <div id="donPackagedFields" class="hidden grid grid-cols-3 gap-3 p-3 rounded-2xl bg-[#FDF7F3] border border-[#F1E1D6]">
+          <div>
+            <label class="block text-[11px] font-bold text-[#5C3D40] mb-1">Sisa Hari Kedaluwarsa</label>
+            <input id="donDaysExpiry" type="number" value="10"
+              class="w-full px-3 py-2 rounded-xl border border-[#E7D8CC] text-xs bg-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#5C3D40] mb-1">Merek</label>
+            <input id="donBrand" type="text" value="Mitra Food"
+              class="w-full px-3 py-2 rounded-xl border border-[#E7D8CC] text-xs bg-white" />
+          </div>
+          <div class="flex items-end pb-1.5">
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#5C3D40] cursor-pointer">
+              <input id="donSealed" type="checkbox" checked class="accent-[#8F1D26]" /> Segel Utuh
+            </label>
+          </div>
+        </div>
+
+        <!-- FreshProduce specific -->
+        <div id="donFreshFields" class="hidden grid grid-cols-2 gap-3 p-3 rounded-2xl bg-[#FDF7F3] border border-[#F1E1D6]">
+          <div>
+            <label class="block text-[11px] font-bold text-[#5C3D40] mb-1">Dipanen Berapa Jam Lalu? (Maks 24)</label>
+            <input id="donHoursHarvested" type="number" step="1" min="0" value="4"
+              class="w-full px-3 py-2 rounded-xl border border-[#E7D8CC] text-xs bg-white" />
+          </div>
+          <div class="flex items-end pb-1.5">
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#5C3D40] cursor-pointer">
+              <input id="donRefrigerated" type="checkbox" checked class="accent-[#8F1D26]" /> Disimpan Sejuk
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-[#5C3D40] mb-1">Catatan Donasi</label>
+          <input id="donNotes" type="text" placeholder="Siap diambil di pintu belakang restoran"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-[#E7D8CC] text-xs" />
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button type="button" onclick="fillExpiredDonationTest()"
+            class="text-[11px] font-bold text-rose-700 hover:underline">
+            Isi Contoh Makanan Basi (&gt; 4 Jam)
+          </button>
+          <button type="submit"
+            class="burgundy-bg burgundy-hover text-white text-xs font-extrabold px-6 py-3 rounded-xl shadow-sm transition">
+            VALIDASI &amp; SIMPAN DONASI
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. SUBMIT REQUEST MODAL -->
+  <div id="requestModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-[#EFE2D8]">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-[#3A1C1F]">Ajukan Permintaan Bantuan</h3>
+          <p class="text-[11px] text-[#7D6163]">Otomatis masuk ke <code class="text-burgundy font-semibold">PriorityQueue</code> penerima.</p>
+        </div>
+        <button onclick="closeModal('requestModal')" class="w-8 h-8 rounded-full bg-[#FDF2F1] text-burgundy font-bold">✕</button>
+      </div>
+
+      <form onsubmit="submitRequest(event)" class="space-y-3">
+        <div id="reqRecipientSelectRow" class="hidden">
+          <label class="block text-[11px] font-bold text-[#5C3D40] mb-1">Pilih Penerima (Mode Admin)</label>
+          <select id="reqRecipientId" class="w-full px-3 py-2.5 rounded-xl border border-[#E7D8CC] text-xs bg-white"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-[#5C3D40] mb-1">Preferensi Kategori</label>
+            <select id="reqFoodType" class="w-full px-3 py-2.5 rounded-xl border border-[#E7D8CC] text-xs bg-white">
+              <option value="ANY">Apa Saja (ANY)</option>
+              <option value="CookedFood">Makanan Matang</option>
+              <option value="PackagedFood">Makanan Kemasan</option>
+              <option value="FreshProduce">Produk Segar</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#5C3D40] mb-1">Jumlah Dibutuhkan</label>
+            <input id="reqQty" type="number" min="1" required value="25"
+              class="w-full px-3 py-2.5 rounded-xl border border-[#E7D8CC] text-xs" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-[#5C3D40] mb-1">Tingkat Urgensi (1 = Normal, 10 = Darurat)</label>
+          <input id="reqUrgency" type="number" min="1" max="10" required value="8"
+            class="w-full px-3 py-2.5 rounded-xl border border-[#E7D8CC] text-xs" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-[#5C3D40] mb-1">Keperluan / Catatan</label>
+          <input id="reqNotes" type="text" placeholder="Makan malam penghuni panti"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-[#E7D8CC] text-xs" />
+        </div>
+        <button type="submit"
+          class="w-full burgundy-bg burgundy-hover text-white text-xs font-extrabold py-3 rounded-xl shadow-sm transition">
+          KIRIM PERMINTAAN BANTUAN
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. PRIORITY QUEUE & MATCHING MODAL -->
+  <div id="priorityModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-4xl w-full p-6 shadow-2xl border border-[#EFE2D8] max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-[#3A1C1F]">Antrean Prioritas &amp; Pencocokan Donasi</h3>
+          <p class="text-xs text-[#7D6163]">Strategy Pattern: tukar <code class="text-burgundy font-semibold">WeightedPriority</code> ↔ <code class="text-burgundy font-semibold">UrgencyPriority</code></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="modalStrategySelect" onchange="changeStrategy(this.value)"
+            class="px-3 py-2 rounded-xl border border-[#E7D8CC] text-xs font-bold bg-[#FAF4EE]">
+            <option value="WEIGHTED">WeightedPriority (0.4/0.3/0.2/0.1)</option>
+            <option value="URGENCY">UrgencyPriority (Urgensi Murni)</option>
+          </select>
+          <button onclick="runAutoMatch()"
+            class="burgundy-bg burgundy-hover text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow-sm transition">
+            Jalankan Auto-Match
+          </button>
+          <button onclick="closeModal('priorityModal')" class="w-8 h-8 rounded-full bg-[#FDF2F1] text-burgundy font-bold">✕</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto border border-[#F1E5DC] rounded-2xl">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-[#FDF7F3] text-[#5C3D40] font-extrabold">
+            <tr>
+              <th class="p-3">#</th>
+              <th class="p-3">Penerima</th>
+              <th class="p-3">Preferensi</th>
+              <th class="p-3">Sisa Butuh</th>
+              <th class="p-3">Urgensi</th>
+              <th class="p-3">Jiwa</th>
+              <th class="p-3">Tunggu</th>
+              <th class="p-3">Jarak</th>
+              <th class="p-3 text-right">Skor Prioritas</th>
+            </tr>
+          </thead>
+          <tbody id="priorityTableBody" class="divide-y divide-[#F6ECE4]"></tbody>
+        </table>
+      </div>
+
+      <!-- Manual Distribution Form (Also demonstrates InsufficientStockException) -->
+      <div class="mt-5 p-4 rounded-2xl bg-[#FDF7F3] border border-[#F1E1D6]">
+        <p class="text-xs font-extrabold text-[#3A1C1F] mb-2.5">Penyaluran Manual (Admin) &amp; Uji Batas Stok</p>
+        <form onsubmit="submitManualDistribute(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end">
+          <div>
+            <label class="block text-[10px] font-bold text-[#5C3D40] mb-1">Permintaan Open</label>
+            <select id="manualReqId" class="w-full px-3 py-2 rounded-xl border border-[#E7D8CC] text-xs bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-[#5C3D40] mb-1">Item Makanan</label>
+            <select id="manualFoodId" class="w-full px-3 py-2 rounded-xl border border-[#E7D8CC] text-xs bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-[#5C3D40] mb-1">Jumlah</label>
+            <input id="manualQty" type="number" min="1" value="10"
+              class="w-full px-3 py-2 rounded-xl border border-[#E7D8CC] text-xs bg-white" />
+          </div>
+          <button type="submit"
+            class="burgundy-bg burgundy-hover text-white text-xs font-extrabold py-2.5 px-4 rounded-xl transition">
+            Salurkan
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. DISTRIBUTION & VOLUNTEER ASSIGNMENT MODAL -->
+  <div id="distributionModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-5xl w-full p-6 shadow-2xl border border-[#EFE2D8] max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-lg font-extrabold text-[#3A1C1F]">Distribusi &amp; Penugasan Relawan Pengantar</h3>
+          <p class="text-xs text-[#7D6163]">Admin menugaskan relawan siap; Relawan/Admin memperbarui status pengantaran.</p>
+        </div>
+        <button onclick="closeModal('distributionModal')" class="w-8 h-8 rounded-full bg-[#FDF2F1] text-burgundy font-bold">✕</button>
+      </div>
+
+      <div class="overflow-x-auto border border-[#F1E5DC] rounded-2xl">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-[#FDF7F3] text-[#5C3D40] font-extrabold">
+            <tr>
+              <th class="p-3">ID</th>
+              <th class="p-3">Makanan &amp; Donor</th>
+              <th class="p-3">Penerima</th>
+              <th class="p-3">Qty / Berat</th>
+              <th class="p-3">Status</th>
+              <th class="p-3">Relawan / Kurir</th>
+              <th class="p-3 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="distributionTableBody" class="divide-y divide-[#F6ECE4]"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. REPORT & REJECTION LOG MODAL -->
+  <div id="reportModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-4xl w-full p-6 shadow-2xl border border-[#EFE2D8] max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+        <div>
+          <h3 class="text-lg font-extrabold text-[#3A1C1F]">Laporan Riwayat &amp; Statistik Makanan Terselamatkan</h3>
+          <p class="text-xs text-[#7D6163]">Ringkasan dampak penyelamatan pangan &amp; log penolakan otomatis.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <a href="/api/export" target="_blank"
+            class="burgundy-bg burgundy-hover text-white text-xs font-extrabold px-4 py-2 rounded-xl">Export JSON</a>
+          <button onclick="closeModal('reportModal')" class="w-8 h-8 rounded-full bg-[#FDF2F1] text-burgundy font-bold">✕</button>
+        </div>
+      </div>
+
+      <div id="reportStatsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5"></div>
+
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h4 class="text-sm font-extrabold text-[#3A1C1F]">Log Penolakan Otomatis (<code class="text-burgundy">ExpiredFoodException</code>)</h4>
+        <div class="flex gap-2">
+          <button onclick="triggerDemoException('EXPIRED_FOOD')"
+            class="text-[11px] font-bold px-3 py-1.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">
+            Simulasi ExpiredFoodException
+          </button>
+          <button onclick="triggerDemoException('INSUFFICIENT_STOCK')"
+            class="text-[11px] font-bold px-3 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100">
+            Simulasi InsufficientStockException
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto border border-[#F1E5DC] rounded-2xl">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-[#FDF7F3] text-[#5C3D40] font-extrabold">
+            <tr>
+              <th class="p-3">ID</th>
+              <th class="p-3">Item Makanan</th>
+              <th class="p-3">Kategori</th>
+              <th class="p-3">Donor</th>
+              <th class="p-3">Qty</th>
+              <th class="p-3">Alasan Penolakan</th>
+              <th class="p-3">Waktu</th>
+            </tr>
+          </thead>
+          <tbody id="rejectedTableBody" class="divide-y divide-[#F6ECE4]"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. OOP ARCHITECTURE MODAL -->
+  <div id="oopModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full p-6 shadow-2xl border border-[#EFE2D8] max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-[#3A1C1F]">Arsitektur 4 Pilar PBO — SmartFoodRescue</h3>
+        <button onclick="closeModal('oopModal')" class="w-8 h-8 rounded-full bg-[#FDF2F1] text-burgundy font-bold">✕</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="p-4 rounded-2xl bg-[#FDF7F3] border border-[#F1E1D6]">
+          <p class="font-extrabold text-burgundy mb-1">1. Abstraction &amp; Inheritance</p>
+          <p class="text-[#5C3D40]"><code>abstract class User</code> → <code>Admin</code>, <code>Donor</code>, <code>Recipient</code>, <code>Volunteer</code>.</p>
+          <p class="text-[#5C3D40] mt-1"><code>abstract class FoodItem</code> → <code>CookedFood</code>, <code>PackagedFood</code>, <code>FreshProduce</code>.</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-[#FDF7F3] border border-[#F1E1D6]">
+          <p class="font-extrabold text-burgundy mb-1">2. Polymorphism (Runtime)</p>
+          <p class="text-[#5C3D40]">Override <code>isEligible(LocalDateTime)</code> pada tiap jenis makanan (4 jam / tanggal expiry / 24 jam).</p>
+          <p class="text-[#5C3D40] mt-1"><code>interface PriorityStrategy</code> → <code>WeightedPriority</code> &amp; <code>UrgencyPriority</code>.</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-[#FDF7F3] border border-[#F1E1D6]">
+          <p class="font-extrabold text-burgundy mb-1">3. Encapsulation &amp; Composition</p>
+          <p class="text-[#5C3D40]">Seluruh field <code>private</code> dengan mutator tervalidasi (<code>reduceStock()</code> menjaga stok ≥ 0).</p>
+          <p class="text-[#5C3D40] mt-1"><code>Donation</code> membungkus banyak <code>FoodItem</code> dalam <code>ArrayList</code> (Composition).</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-[#FDF7F3] border border-[#F1E1D6]">
+          <p class="font-extrabold text-burgundy mb-1">4. Collections, Repository &amp; Exceptions</p>
+          <p class="text-[#5C3D40]"><code>ArrayList</code>, <code>HashMap</code>, <code>PriorityQueue</code> di <code>DistributionService</code>.</p>
+          <p class="text-[#5C3D40] mt-1"><code>ExpiredFoodException</code>, <code>InsufficientStockException</code>, <code>UnauthorizedException</code> + <code>DataRepository</code> (MySQL/JSON).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let appState = null;
+    let authToken = localStorage.getItem('foodrescue_token') || '';
+    let categoryFilter = 'ALL';
+    let eligibilityFilter = 'ELIGIBLE';
+    let toastTimer = null;
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(title, message, isError = false) {
+      const el = document.getElementById('appToast');
+      const badge = document.getElementById('toastBadge');
+      const t = document.getElementById('toastTitle');
+      const m = document.getElementById('toastMsg');
+      t.textContent = title;
+      m.textContent = message;
+      el.classList.remove('hidden', 'border-[#8F1D26]', 'border-emerald-600');
+      badge.classList.remove('bg-[#FDF2F1]', 'text-[#8F1D26]', 'bg-emerald-50', 'text-emerald-700');
+      if (isError) {
+        el.classList.add('border-[#8F1D26]');
+        badge.classList.add('bg-[#FDF2F1]', 'text-[#8F1D26]');
+        badge.textContent = '!';
+      } else {
+        el.classList.add('border-emerald-600');
+        badge.classList.add('bg-emerald-50', 'text-emerald-700');
+        badge.textContent = '✓';
+      }
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 4800);
+    }
+
+    function hideToast() {
+      document.getElementById('appToast').classList.add('hidden');
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    async function apiCall(path, method = 'GET', body = null) {
+      const headers = { 'Content-Type': 'application/json' };
+      if (authToken) headers['X-Auth-Token'] = authToken;
+      const res = await fetch(path, {
+        method,
+        headers,
+        body: body !== null ? JSON.stringify(body) : undefined
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const title = data.exception || ('HTTP ' + res.status);
+        const msg = data.message || 'Permintaan gagal';
+        showToast(title, msg, true);
+        if (res.status === 401) {
+          openAuthModal('login');
+        }
+        throw new Error(title + ': ' + msg);
+      }
+      return data;
+    }
+
+    async function loadState() {
+      appState = await apiCall('/api/state', 'GET');
+      renderAll();
+    }
+
+    function renderAll() {
+      if (!appState) return;
+      const stats = appState.stats;
+      const user = appState.currentUser;
+
+      // Hero & header badges
+      document.getElementById('heroSimTime').textContent = appState.nowFormatted;
+      document.getElementById('heroStorageBadge').textContent = appState.storage.connected ? 'MySQL JDBC' : 'Local JSON';
+      document.getElementById('bannerStorageStatus').textContent = 'Storage: ' + appState.storage.mode;
+      document.getElementById('heroRescuedStat').textContent = `${stats.rescuedPortions} Porsi (${stats.rescuedWeightKg} kg)`;
+      document.getElementById('headerQueueBadge').textContent = stats.pendingDistributions + stats.inProgressDistributions;
+      document.getElementById('catAllCount').textContent = `${appState.foodItems.length} Item`;
+
+      // Auth header & role pill
+      const authSlot = document.getElementById('authHeaderSlot');
+      const rolePill = document.getElementById('currentRolePill');
+      const navCta = document.getElementById('primaryNavCta');
+      if (user) {
+        authSlot.innerHTML = `
+          <div class="flex items-center gap-2 bg-[#FDF2F1] border border-[#ECCACA] rounded-full pl-3 pr-1.5 py-1">
+            <span class="text-[11px] font-extrabold text-[#3A1C1F] truncate max-w-[140px]">${escapeHtml(user.name)}</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full burgundy-bg text-white">${escapeHtml(user.roleLabel)}</span>
+            <button onclick="logout()" class="text-[10px] font-bold text-burgundy hover:underline px-2">Keluar</button>
+          </div>`;
+        rolePill.textContent = `${user.name} (${user.roleLabel})`;
+        if (user.role === 'RECIPIENT') navCta.textContent = 'AJUKAN BANTUAN';
+        else if (user.role === 'VOLUNTEER') navCta.textContent = 'TUGAS KURIR';
+        else if (user.role === 'ADMIN') navCta.textContent = 'MATCH PRIORITAS';
+        else navCta.textContent = 'CATAT DONASI';
+      } else {
+        authSlot.innerHTML = `
+          <button onclick="openAuthModal('login')"
+            class="text-xs font-bold text-[#3A1C1F] hover:text-burgundy px-4 py-2 rounded-full border border-[#E7D8CC] bg-[#FBF7F4] transition">
+            Login / Daftar
+          </button>`;
+        rolePill.textContent = 'Belum Login (Guest)';
+        navCta.textContent = 'CATAT DONASI';
+      }
+
+      // Priority ticket & strategy
+      document.getElementById('ticketQueueCount').textContent = stats.openRequestsCount;
+      document.getElementById('activeStrategyLabel').textContent = appState.strategy.name;
+      document.getElementById('activeFormulaLabel').textContent = appState.strategy.formula;
+      document.getElementById('modalStrategySelect').value = appState.strategy.code;
+
+      // Mini operational cards
+      document.getElementById('cardOpenReqCount').textContent = `${stats.openRequestsCount} Antrean`;
+      const miniPq = document.getElementById('miniPriorityList');
+      if (appState.priorityQueue.length === 0) {
+        miniPq.innerHTML = '<p class="text-[#8E6F71]">Semua permintaan telah terpenuhi.</p>';
+      } else {
+        miniPq.innerHTML = appState.priorityQueue.slice(0, 3).map(p => `
+          <div class="flex items-center justify-between bg-[#FAF5F0] px-2.5 py-1.5 rounded-lg">
+            <span class="font-bold truncate max-w-[160px]">#${p.rank} ${escapeHtml(p.recipientName)}</span>
+            <span class="font-extrabold text-burgundy">${p.priorityScore.toFixed(1)}</span>
+          </div>`).join('');
+      }
+
+      document.getElementById('cardAvailVolCount').textContent = `${stats.availableVolunteers}/${appState.volunteers.length} Siap`;
+      document.getElementById('miniVolunteerList').innerHTML = appState.volunteers.slice(0, 3).map(v => `
+        <div class="flex items-center justify-between bg-[#FAF5F0] px-2.5 py-1.5 rounded-lg">
+          <span class="font-bold truncate">${escapeHtml(v.name)} (${escapeHtml(v.vehicleType)})</span>
+          <span class="text-[10px] font-extrabold ${v.available ? 'text-emerald-700' : 'text-amber-700'}">${v.available ? 'SIAP' : 'BERTUGAS'}</span>
+        </div>`).join('');
+
+      document.getElementById('cardDistCount').textContent = `${stats.totalDistributions} Tugas`;
+      document.getElementById('miniPending').textContent = stats.pendingDistributions;
+      document.getElementById('miniTransit').textContent = stats.inProgressDistributions;
+      document.getElementById('miniDelivered').textContent = stats.deliveredDistributions;
+
+      document.getElementById('cardRejectedCount').textContent = `${stats.rejectedSubmissionsCount} Ditolak`;
+      if (appState.rejectedRecords.length > 0) {
+        const latest = appState.rejectedRecords[0];
+        document.getElementById('miniRejectedLatest').textContent = `Terbaru: ${latest.itemName} — ${latest.reason}`;
+      }
+
+      document.getElementById('cardMatchMs').textContent = `${stats.lastMatchingDurationMs} ms`;
+      document.getElementById('cardRescuedPortions').textContent = stats.rescuedPortions;
+      document.getElementById('cardRescuedKg').textContent = `${stats.rescuedWeightKg} kg`;
+      document.getElementById('cardRecipientsHelped').textContent = `${stats.uniqueRecipientsHelped} penerima terbantu`;
+
+      renderFoodCatalog();
+      renderPriorityTable();
+      renderDistributionTable();
+      renderReportModal();
+      populateAdminSelectors();
+    }
+
+    function setCategoryFilter(cat) {
+      categoryFilter = cat;
+      ['ALL', 'CookedFood', 'PackagedFood', 'FreshProduce'].forEach(c => {
+        const el = document.getElementById('catCard' + c);
+        if (!el) return;
+        if (c === cat) {
+          el.classList.add('border-2', 'border-[#8F1D26]');
+          el.classList.remove('border', 'border-[#EFE2D8]');
+        } else {
+          el.classList.remove('border-2', 'border-[#8F1D26]');
+          el.classList.add('border', 'border-[#EFE2D8]');
+        }
+      });
+      renderFoodCatalog();
+    }
+
+    function setEligibilityFilter(mode) {
+      eligibilityFilter = mode;
+      const map = {
+        ELIGIBLE: 'eligBtnEligible',
+        ALL: 'eligBtnAll',
+        EXPIRED: 'eligBtnExpired'
+      };
+      Object.entries(map).forEach(([k, id]) => {
+        const btn = document.getElementById(id);
+        if (k === mode) {
+          btn.className = 'px-3 py-1.5 rounded-full text-[11px] font-bold border transition bg-[#8F1D26] text-white border-[#8F1D26]';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-full text-[11px] font-bold border transition bg-[#FDF2F1] text-[#6B4E50] border-[#F0D7D5] hover:border-[#8F1D26]';
+        }
+      });
+      renderFoodCatalog();
+    }
+
+    function foodIconSvg(foodType) {
+      if (foodType === 'CookedFood') {
+        return `<svg viewBox="0 0 80 80" class="w-20 h-20" fill="none">
+          <ellipse cx="40" cy="52" rx="28" ry="11" fill="#EBD3C0"/>
+          <path d="M16 49C16 61 27 68 40 68C53 68 64 61 64 49H16Z" fill="#8F1D26"/>
+          <circle cx="33" cy="40" r="10" fill="#D97724"/>
+          <circle cx="48" cy="41" r="9" fill="#4A8B3B"/>
+          <path d="M31 24C30 20 33 18 33 14M41 24C40 20 43 18 43 14M51 24C50 20 53 18 53 14" stroke="#B75C54" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (foodType === 'PackagedFood') {
+        return `<svg viewBox="0 0 80 80" class="w-20 h-20" fill="none">
+          <rect x="20" y="20" width="40" height="44" rx="7" fill="#F4C77B" stroke="#8F1D26" stroke-width="2.5"/>
+          <rect x="26" y="30" width="28" height="14" rx="3" fill="#FFFFFF"/>
+          <path d="M30 37H50" stroke="#8F1D26" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M27 20L40 12L53 20" fill="#8F1D26"/>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 80 80" class="w-20 h-20" fill="none">
+        <circle cx="32" cy="46" r="14" fill="#E24C3B"/>
+        <circle cx="49" cy="48" r="13" fill="#F4B740"/>
+        <path d="M32 32C32 25 38 20 44 22C42 28 38 32 32 32Z" fill="#4A8B3B"/>
+        <path d="M47 34C50 26 57 24 61 28C57 33 52 35 47 34Z" fill="#66B032"/>
+      </svg>`;
+    }
+
+    function renderFoodCatalog() {
+      if (!appState) return;
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const filtered = appState.foodItems.filter(item => {
+        if (categoryFilter !== 'ALL' && item.foodType !== categoryFilter) return false;
+        if (eligibilityFilter === 'ELIGIBLE' && (!item.eligible || item.remainingQuantity <= 0)) return false;
+        if (eligibilityFilter === 'EXPIRED' && item.eligible) return false;
+        if (q && !item.name.toLowerCase().includes(q) && !item.donorName.toLowerCase().includes(q) && !item.foodType.toLowerCase().includes(q)) {
+          return false;
+        }
+        return true;
+      });
+
+      document.getElementById('catalogCountPill').textContent = `${filtered.length} item`;
+      const grid = document.getElementById('foodCatalogGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-10 bg-[#FDF7F3] rounded-2xl border border-[#F1E1D6]">
+            <p class="text-sm font-bold text-[#3A1C1F]">Tidak ada item makanan pada filter ini</p>
+            <p class="text-xs text-[#7D6163] mt-1">Ubah filter kategori/kelayakan atau catat donasi baru.</p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const badgeClass = item.eligible
+          ? (item.remainingQuantity > 0 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200')
+          : 'bg-rose-50 text-rose-700 border-rose-200';
+        const badgeText = item.eligible
+          ? (item.remainingQuantity > 0 ? 'LAYAK' : 'HABIS')
+          : 'TIDAK LAYAK';
+
+        return `
+        <div class="food-card rounded-2xl p-3.5 flex flex-col justify-between">
+          <div>
+            <div class="relative bg-[#FDF7F3] rounded-xl h-32 flex items-center justify-center mb-3">
+              <span class="absolute top-2.5 left-2.5 text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${badgeClass}">
+                ${badgeText}
+              </span>
+              <span class="absolute top-2.5 right-2.5 text-[10px] font-bold text-burgundy bg-white px-2 py-0.5 rounded-full border border-[#F0D7D5]">
+                ${escapeHtml(item.itemId)}
+              </span>
+              ${foodIconSvg(item.foodType)}
+            </div>
+            <div class="flex items-center justify-between text-[10px] font-bold text-burgundy uppercase tracking-wide">
+              <span>${escapeHtml(item.categoryLabel)}</span>
+              <span>${escapeHtml(item.donorName)}</span>
+            </div>
+            <h4 class="text-sm font-extrabold text-[#3A1C1F] mt-0.5 leading-snug line-clamp-2">${escapeHtml(item.name)}</h4>
+            <p class="text-[11px] text-[#7D6163] mt-1">${escapeHtml(item.shelfLifeLabel)}</p>
+            <p class="text-[10px] text-[#9B7D7F] mt-0.5">${escapeHtml(item.specialDetail)}</p>
+          </div>
+
+          <div class="pt-3 mt-3 border-t border-[#F6ECE4] flex items-center justify-between gap-2">
+            <div>
+              <span class="text-sm font-extrabold text-[#3A1C1F]">${item.remainingQuantity}</span>
+              <span class="text-[11px] text-[#7D6163]"> / ${item.initialQuantity} ${escapeHtml(item.unit)}</span>
+            </div>
+            <button onclick="openActionForItem('${escapeHtml(item.itemId)}')" title="Salurkan / Ajukan"
+              class="w-8 h-8 rounded-full burgundy-bg burgundy-hover text-white flex items-center justify-center transition shadow-xs">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderPriorityTable() {
+      const tbody = document.getElementById('priorityTableBody');
+      if (!appState || appState.priorityQueue.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="p-6 text-center text-[#7D6163]">Antrean prioritas kosong.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = appState.priorityQueue.map(p => `
+        <tr class="hover:bg-[#FFF9F5]">
+          <td class="p-3 font-extrabold text-burgundy">#${p.rank}</td>
+          <td class="p-3">
+            <span class="font-bold text-[#3A1C1F] block">${escapeHtml(p.recipientName)}</span>
+            <span class="text-[10px] text-[#7D6163]">${escapeHtml(p.requestId)} • ${escapeHtml(p.recipientType)}</span>
+          </td>
+          <td class="p-3 font-semibold">${escapeHtml(p.preferredFoodType)}</td>
+          <td class="p-3 font-bold">${p.remainingNeeded} porsi</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-[#FDF2F1] text-burgundy font-bold">${p.urgencyLevel}/10</span></td>
+          <td class="p-3">${p.beneficiaryCount} jiwa</td>
+          <td class="p-3">${p.waitingHours} jam</td>
+          <td class="p-3">${p.distanceKm} km</td>
+          <td class="p-3 text-right font-extrabold text-burgundy text-sm">${p.priorityScore.toFixed(2)}</td>
+        </tr>`).join('');
+    }
+
+    function renderDistributionTable() {
+      const tbody = document.getElementById('distributionTableBody');
+      if (!appState || appState.distributions.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-[#7D6163]">Belum ada distribusi tercatat.</td></tr>';
+        return;
+      }
+      const availVols = appState.volunteers.filter(v => v.available);
+      tbody.innerHTML = appState.distributions.map(d => {
+        const badgeColors = {
+          PENDING: 'bg-amber-50 text-amber-800 border-amber-200',
+          ASSIGNED: 'bg-indigo-50 text-indigo-800 border-indigo-200',
+          IN_TRANSIT: 'bg-sky-50 text-sky-800 border-sky-200',
+          DELIVERED: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+          CANCELLED: 'bg-rose-50 text-rose-700 border-rose-200'
+        };
+        let actionHtml = '';
+        if (d.status === 'PENDING') {
+          if (availVols.length > 0) {
+            actionHtml = `
+              <div class="flex items-center justify-end gap-1.5">
+                <select id="volSelect_${escapeHtml(d.distributionId)}" class="px-2 py-1 rounded-lg border border-[#E7D8CC] text-[11px] bg-white">
+                  ${availVols.map(v => `<option value="${escapeHtml(v.userId)}">${escapeHtml(v.name)} (${escapeHtml(v.vehicleType)})</option>`).join('')}
+                </select>
+                <button onclick="assignVolunteer('${escapeHtml(d.distributionId)}')"
+                  class="burgundy-bg text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg">Tugaskan</button>
+              </div>`;
+          } else {
+            actionHtml = '<span class="text-[10px] text-amber-700 font-bold">Semua kurir bertugas</span>';
+          }
+        } else if (d.status === 'ASSIGNED') {
+          actionHtml = `<button onclick="updateDistStatus('${escapeHtml(d.distributionId)}','IN_TRANSIT')"
+            class="bg-sky-600 hover:bg-sky-700 text-white text-[10px] font-bold px-3 py-1.5 rounded-lg">Mulai Antar</button>`;
+        } else if (d.status === 'IN_TRANSIT') {
+          actionHtml = `<button onclick="updateDistStatus('${escapeHtml(d.distributionId)}','DELIVERED')"
+            class="bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold px-3 py-1.5 rounded-lg">Selesai Antar</button>`;
+        } else {
+          actionHtml = `<span class="text-[10px] font-bold text-[#7D6163]">${escapeHtml(d.deliveredAt)}</span>`;
+        }
+
+        return `
+        <tr class="hover:bg-[#FFF9F5]">
+          <td class="p-3 font-extrabold text-burgundy">${escapeHtml(d.distributionId)}</td>
+          <td class="p-3">
+            <span class="font-bold text-[#3A1C1F] block">${escapeHtml(d.foodItemName)}</span>
+            <span class="text-[10px] text-[#7D6163]">Dari: ${escapeHtml(d.donorName)}</span>
+          </td>
+          <td class="p-3 font-semibold">${escapeHtml(d.recipientName)}</td>
+          <td class="p-3 font-bold">${d.quantity} (${d.totalWeightKg} kg)</td>
+          <td class="p-3">
+            <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${badgeColors[d.status] || ''}">
+              ${escapeHtml(d.statusLabel)}
+            </span>
+          </td>
+          <td class="p-3 text-[#5C3D40] font-semibold">${escapeHtml(d.volunteerName || '-')}</td>
+          <td class="p-3 text-right">${actionHtml}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderReportModal() {
+      if (!appState) return;
+      const s = appState.stats;
+      const cards = [
+        ['Porsi Terselamatkan', `${s.rescuedPortions} porsi`],
+        ['Total Berat Pangan', `${s.rescuedWeightKg} kg`],
+        ['Penerima Terbantu', `${s.uniqueRecipientsHelped} pihak`],
+        ['Kecepatan Match', `${s.lastMatchingDurationMs} ms (<2s)`],
+        ['Item Layak', `${s.eligibleItemsCount} batch`],
+        ['Auto-Reject Expired', `${s.rejectedSubmissionsCount} log`],
+        ['Distribusi Selesai', `${s.deliveredDistributions} tugas`],
+        ['Stok Tersedia', `${s.availablePortions} porsi`]
+      ];
+      document.getElementById('reportStatsGrid').innerHTML = cards.map(([label, val]) => `
+        <div class="p-3.5 rounded-2xl bg-[#FDF7F3] border border-[#F1E1D6]">
+          <span class="text-[10px] font-bold uppercase text-[#7D6163] block">${label}</span>
+          <span class="text-base font-extrabold text-burgundy mt-0.5 block">${val}</span>
+        </div>`).join('');
+
+      const tbody = document.getElementById('rejectedTableBody');
+      if (appState.rejectedRecords.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="p-5 text-center text-[#7D6163]">Belum ada makanan ditolak.</td></tr>';
+      } else {
+        tbody.innerHTML = appState.rejectedRecords.map(r => `
+          <tr>
+            <td class="p-3 font-bold text-rose-700">${escapeHtml(r.recordId)}</td>
+            <td class="p-3 font-bold">${escapeHtml(r.itemName)}</td>
+            <td class="p-3">${escapeHtml(r.foodType)}</td>
+            <td class="p-3">${escapeHtml(r.donorName)}</td>
+            <td class="p-3">${r.quantity}</td>
+            <td class="p-3 text-rose-700">${escapeHtml(r.reason)}</td>
+            <td class="p-3 text-[11px] text-[#7D6163]">${escapeHtml(r.rejectedAt)}</td>
+          </tr>`).join('');
+      }
+    }
+
+    function populateAdminSelectors() {
+      if (!appState) return;
+      const donSel = document.getElementById('donDonorId');
+      donSel.innerHTML = appState.donors.map(d => `<option value="${escapeHtml(d.userId)}">${escapeHtml(d.organizationName)} (${escapeHtml(d.name)})</option>`).join('');
+
+      const recSel = document.getElementById('reqRecipientId');
+      recSel.innerHTML = appState.recipients.map(r => `<option value="${escapeHtml(r.userId)}">${escapeHtml(r.name)} (${r.beneficiaryCount} jiwa)</option>`).join('');
+
+      const openReqs = appState.requests.filter(r => r.status === 'OPEN' || r.status === 'PARTIALLY_FULFILLED');
+      document.getElementById('manualReqId').innerHTML = openReqs.length
+        ? openReqs.map(r => `<option value="${escapeHtml(r.requestId)}">${escapeHtml(r.requestId)} - ${escapeHtml(r.recipientName)} (Butuh ${r.remainingNeeded})</option>`).join('')
+        : '<option value="">Tidak ada permintaan open</option>';
+
+      document.getElementById('manualFoodId').innerHTML = appState.foodItems.map(f =>
+        `<option value="${escapeHtml(f.itemId)}">${escapeHtml(f.itemId)} - ${escapeHtml(f.name)} (Sisa ${f.remainingQuantity})</option>`
+      ).join('');
+    }
+
+    // ---------------------------------------------------------
+    // Actions & Event Handlers
+    // ---------------------------------------------------------
+    function handlePrimaryCta() {
+      const user = appState?.currentUser;
+      if (!user) { openAuthModal('login'); return; }
+      if (user.role === 'RECIPIENT') openRequestModal();
+      else if (user.role === 'VOLUNTEER') openDistributionModal();
+      else if (user.role === 'ADMIN') openPriorityModal();
+      else openDonationModal();
+    }
+
+    function openActionForItem(itemId) {
+      const user = appState?.currentUser;
+      if (!user) {
+        showToast('Login Diperlukan', 'Silakan login sebagai Admin atau Penerima untuk menindaklanjuti item ini.', true);
+        openAuthModal('login');
+        return;
+      }
+      if (user.role === 'ADMIN') {
+        document.getElementById('manualFoodId').value = itemId;
+        openModal('priorityModal');
+      } else if (user.role === 'RECIPIENT') {
+        openRequestModal();
+      } else {
+        openDistributionModal();
+      }
+    }
+
+    function openAuthModal(tab) {
+      switchAuthTab(tab);
+      openModal('authModal');
+    }
+
+    function switchAuthTab(tab) {
+      const loginForm = document.getElementById('loginForm');
+      const regForm = document.getElementById('registerForm');
+      const lBtn = document.getElementById('tabLoginBtn');
+      const rBtn = document.getElementById('tabRegisterBtn');
+      if (tab === 'login') {
+        loginForm.classList.remove('hidden');
+        regForm.classList.add('hidden');
+        lBtn.className = 'flex-1 py-2 text-xs font-extrabold rounded-lg burgundy-bg text-white';
+        rBtn.className = 'flex-1 py-2 text-xs font-extrabold rounded-lg text-[#6B4E50]';
+      } else {
+        regForm.classList.remove('hidden');
+        loginForm.classList.add('hidden');
+        rBtn.className = 'flex-1 py-2 text-xs font-extrabold rounded-lg burgundy-bg text-white';
+        lBtn.className = 'flex-1 py-2 text-xs font-extrabold rounded-lg text-[#6B4E50]';
+      }
+    }
+
+    function toggleRegisterFields() {
+      const role = document.getElementById('regRole').value;
+      document.getElementById('regDonorFields').classList.toggle('hidden', role !== 'DONOR');
+      document.getElementById('regRecipientFields').classList.toggle('hidden', role !== 'RECIPIENT');
+      document.getElementById('regVolunteerFields').classList.toggle('hidden', role !== 'VOLUNTEER');
+    }
+
+    async function submitLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+      const data = await apiCall('/api/auth/login', 'POST', { email, password });
+      authToken = data.token;
+      localStorage.setItem('foodrescue_token', authToken);
+      appState = data.state;
+      closeModal('authModal');
+      renderAll();
+      showToast('Login Berhasil', `Selamat datang, ${data.user.name} (${data.user.roleLabel}).`);
+    }
+
+    async function quickDemoLogin(email) {
+      const data = await apiCall('/api/auth/login', 'POST', { email, password: '1234' });
+      authToken = data.token;
+      localStorage.setItem('foodrescue_token', authToken);
+      appState = data.state;
+      closeModal('authModal');
+      renderAll();
+      showToast('Akun Aktif', `Masuk sebagai ${data.user.name} (${data.user.roleLabel}).`);
+    }
+
+    async function submitRegister(e) {
+      e.preventDefault();
+      const payload = {
+        role: document.getElementById('regRole').value,
+        name: document.getElementById('regName').value,
+        email: document.getElementById('regEmail').value,
+        password: document.getElementById('regPassword').value,
+        phone: document.getElementById('regPhone').value,
+        address: document.getElementById('regAddress').value,
+        distanceKm: Number(document.getElementById('regDistance').value),
+        donorType: document.getElementById('regDonorType').value,
+        organizationName: document.getElementById('regOrgName').value,
+        recipientType: document.getElementById('regRecType').value,
+        beneficiaryCount: Number(document.getElementById('regBeneficiaries').value),
+        vehicleType: document.getElementById('regVehicle').value,
+        maxCapacityPortions: Number(document.getElementById('regCapacity').value)
+      };
+      const data = await apiCall('/api/auth/register', 'POST', payload);
+      authToken = data.token;
+      localStorage.setItem('foodrescue_token', authToken);
+      appState = data.state;
+      closeModal('authModal');
+      renderAll();
+      showToast('Registrasi Berhasil', `Akun ${data.user.roleLabel} berhasil dibuat & langsung masuk.`);
+    }
+
+    async function logout() {
+      await apiCall('/api/auth/logout', 'POST', {});
+      authToken = '';
+      localStorage.removeItem('foodrescue_token');
+      await loadState();
+      showToast('Logout', 'Anda telah keluar dari sesi.');
+    }
+
+    function openDonationModal() {
+      const user = appState?.currentUser;
+      if (!user) {
+        showToast('Login Diperlukan', 'Masuk sebagai Donor atau Admin untuk mencatat donasi.', true);
+        openAuthModal('login');
+        return;
+      }
+      document.getElementById('donorSelectRow').classList.toggle('hidden', user.role !== 'ADMIN');
+      openModal('donationModal');
+    }
+
+    function toggleDonationTypeFields() {
+      const t = document.getElementById('donFoodType').value;
+      document.getElementById('donCookedFields').classList.toggle('hidden', t !== 'CookedFood');
+      document.getElementById('donPackagedFields').classList.toggle('hidden', t !== 'PackagedFood');
+      document.getElementById('donFreshFields').classList.toggle('hidden', t !== 'FreshProduce');
+    }
+
+    function fillExpiredDonationTest() {
+      document.getElementById('donFoodType').value = 'CookedFood';
+      toggleDonationTypeFields();
+      document.getElementById('donName').value = 'Sate Ayam Sisa 7 Jam';
+      document.getElementById('donHoursCooked').value = '7';
+    }
+
+    async function submitDonation(e) {
+      e.preventDefault();
+      const payload = {
+        donorId: document.getElementById('donDonorId').value,
+        foodType: document.getElementById('donFoodType').value,
+        name: document.getElementById('donName').value,
+        quantity: Number(document.getElementById('donQty').value),
+        unit: document.getElementById('donUnit').value,
+        weightKgPerUnit: Number(document.getElementById('donWeight').value),
+        hoursSinceCooked: Number(document.getElementById('donHoursCooked').value),
+        keptWarm: document.getElementById('donKeptWarm').checked,
+        daysUntilExpiry: Number(document.getElementById('donDaysExpiry').value),
+        brand: document.getElementById('donBrand').value,
+        sealed: document.getElementById('donSealed').checked,
+        hoursSinceHarvested: Number(document.getElementById('donHoursHarvested').value),
+        refrigerated: document.getElementById('donRefrigerated').checked,
+        notes: document.getElementById('donNotes').value
+      };
+      try {
+        const data = await apiCall('/api/donations', 'POST', payload);
+        appState = data.state;
+        closeModal('donationModal');
+        renderAll();
+        showToast('Donasi Layak Diterima', `Donasi ${data.donation.donationId} berhasil divalidasi & disimpan.`);
+      } catch (err) {
+        await loadState(); // Refresh rejected log even when ExpiredFoodException occurs
+      }
+    }
+
+    function openRequestModal() {
+      const user = appState?.currentUser;
+      if (!user) {
+        showToast('Login Diperlukan', 'Masuk sebagai Penerima atau Admin untuk mengajukan bantuan.', true);
+        openAuthModal('login');
+        return;
+      }
+      document.getElementById('reqRecipientSelectRow').classList.toggle('hidden', user.role !== 'ADMIN');
+      openModal('requestModal');
+    }
+
+    async function submitRequest(e) {
+      e.preventDefault();
+      const payload = {
+        recipientId: document.getElementById('reqRecipientId').value,
+        preferredFoodType: document.getElementById('reqFoodType').value,
+        requestedQuantity: Number(document.getElementById('reqQty').value),
+        urgencyLevel: Number(document.getElementById('reqUrgency').value),
+        notes: document.getElementById('reqNotes').value
+      };
+      const data = await apiCall('/api/requests', 'POST', payload);
+      appState = data.state;
+      closeModal('requestModal');
+      renderAll();
+      showToast('Permintaan Masuk Antrean', `Permintaan ${data.request.requestId} masuk ke PriorityQueue.`);
+    }
+
+    function openPriorityModal() { openModal('priorityModal'); }
+    function openDistributionModal() { openModal('distributionModal'); }
+    function openReportModal() { openModal('reportModal'); }
+    function openOopModal() { openModal('oopModal'); }
+
+    async function changeStrategy(code) {
+      appState = await apiCall('/api/strategy', 'POST', { strategy: code });
+      renderAll();
+      showToast('Strategi Prioritas Diubah', `Menggunakan ${appState.strategy.name}.`);
+    }
+
+    async function runAutoMatch() {
+      const data = await apiCall('/api/match', 'POST', {});
+      appState = data.state;
+      renderAll();
+      showToast('Pencocokan Selesai', `${data.createdCount} penyaluran dibuat dalam ${data.durationMs} ms (${data.strategyName}).`);
+    }
+
+    async function submitManualDistribute(e) {
+      e.preventDefault();
+      const payload = {
+        requestId: document.getElementById('manualReqId').value,
+        foodItemId: document.getElementById('manualFoodId').value,
+        quantity: Number(document.getElementById('manualQty').value)
+      };
+      try {
+        const data = await apiCall('/api/distribute-manual', 'POST', payload);
+        appState = data.state;
+        renderAll();
+        showToast('Penyaluran Berhasil', `Distribusi ${data.distribution.distributionId} tercatat.`);
+      } catch (err) {
+        await loadState();
+      }
+    }
+
+    async function assignVolunteer(distId) {
+      const volId = document.getElementById('volSelect_' + distId).value;
+      appState = await apiCall('/api/assign-volunteer', 'POST', { distributionId: distId, volunteerId: volId });
+      renderAll();
+      showToast('Relawan Ditugaskan', `Kurir berhasil ditugaskan untuk ${distId}.`);
+    }
+
+    async function updateDistStatus(distId, status) {
+      appState = await apiCall('/api/distributions/status', 'POST', { distributionId: distId, status });
+      renderAll();
+      showToast('Status Diperbarui', `${distId} sekarang berstatus ${status}.`);
+    }
+
+    async function advanceTime(hours, days) {
+      appState = await apiCall('/api/advance-time', 'POST', { hours, days });
+      renderAll();
+      showToast('Waktu Simulasi Maju', `Waktu sistem sekarang: ${appState.nowFormatted}`);
+    }
+
+    async function resetDemo() {
+      appState = await apiCall('/api/reset', 'POST', {});
+      renderAll();
+      showToast('Reset Berhasil', 'Data sistem dikembalikan ke data awal demonstrasi.');
+    }
+
+    async function triggerDemoException(type) {
+      try {
+        await apiCall('/api/demo-exception', 'POST', { type });
+      } catch (ignored) {
+      }
+    }
+
+    loadState();
+  </script>
+</body>
+</html>
